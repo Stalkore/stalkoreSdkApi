@@ -17,6 +17,7 @@ enum {
     STALKORE_PRESENTATION_SERVICE = 3,
     STALKORE_FRAME_PACING_SERVICE = 4,
     STALKORE_PROCESS_MEMORY_SERVICE = 5,
+    STALKORE_RENDER_LIFECYCLE_SERVICE = 6,
     STALKORE_OK = 0, STALKORE_NOT_READY = 1, STALKORE_UNSUPPORTED_CLIENT = 2,
     STALKORE_INVALID_ARGUMENT = 3, STALKORE_WRONG_THREAD = 4, STALKORE_STALE_HANDLE = 5,
     STALKORE_INCOMPATIBLE_CLIENT = 6, STALKORE_INTERNAL_ERROR = 7,
@@ -138,6 +139,35 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *snapshot)(StalkoreProcessMemorySnapshotV1 *);
     StalkoreStatus (STALKORE_CALL *reclaim_residency)(uint32_t context_token, StalkoreResidencyReclaimResultV1 *);
 } StalkoreProcessMemoryApiV1;
+
+enum {
+    STALKORE_CAP_RENDER_SUSPENSION = 1,
+    STALKORE_OPTION_RELEASE_ATLAS_SPARES = 1,
+    STALKORE_MODE_RENDERING = 0,
+    STALKORE_MODE_SUSPENDED = 1,
+    STALKORE_RENDER_PHASE_RENDERING = 0,
+    STALKORE_RENDER_PHASE_SUSPENDED = 1,
+    STALKORE_RENDER_PHASE_RESTORING = 2,
+    STALKORE_RENDER_PHASE_FAILED = 3,
+    STALKORE_RENDER_FLAG_MAP_READY = 1,
+    STALKORE_RENDER_FLAG_SUPPRESSED = 2,
+    STALKORE_RENDER_FLAG_REBUILD_READY = 4,
+    STALKORE_RENDER_FLAG_RESOURCE_RELEASE_REQUESTED = 8
+};
+typedef struct {
+    StalkoreApiHeader header;
+    uint32_t capabilities, phase, flags, reserved;
+    uint64_t scene_generation, suppressed_frames, forwarded_frames;
+    uint32_t released_spares, reserved_tail;
+} StalkoreRenderLifecycleSnapshotV1;
+
+/* UI-thread requests. The provider keeps logic alive, suppresses visual
+   submission while suspended and reports rebuild readiness before a show. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *snapshot)(StalkoreRenderLifecycleSnapshotV1 *);
+    StalkoreStatus (STALKORE_CALL *set_mode)(uint32_t mode, uint32_t options);
+} StalkoreRenderLifecycleApiV1;
 typedef StalkoreStatus (STALKORE_CALL *StalkoreQueryInterfaceV1)(uint32_t service, uint32_t version, const StalkoreApiHeader **output);
 StalkoreStatus STALKORE_CALL StalkoreSdkQueryInterfaceV1(uint32_t service, uint32_t version, const StalkoreApiHeader **output);
 #ifdef __cplusplus

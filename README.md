@@ -17,6 +17,7 @@ This repository contains no client addresses, profiles, hooks or game binaries.
 | [Presentation](docs/presentation.md) | Control supported window visibility on the SDK thread |
 | [Frame pacing](docs/frame-pacing.md) | Apply supported frame-end limits and observe actual frame rate |
 | [Process memory](docs/process-memory.md) | Inspect counters and request guarded residency reclamation |
+| [Render lifecycle](docs/render-lifecycle.md) | Suspend visual submission and gate show-time rebuild |
 | [Tests](docs/testing.md) | Validate the contract with synthetic providers |
 | [Glossary](GLOSSARY.md) | Follow the shared architectural vocabulary |
 | [Client updates](docs/client-updates.md) | Decide whether an executable update requires any public API change |

@@ -1,0 +1,35 @@
+# Render lifecycle
+
+Service 6 is an optional UI-thread contract for a provider that can suppress a
+client's native visual submission without stopping its logical/network work.
+Consumers request only a desired mode; the adapter owns object identity,
+dispatch shadows and native reconstruction.
+
+```rust,no_run
+use stalkore_sdk_api::{render_lifecycle::*, SdkApi};
+
+let lifecycle = SdkApi::connect()?.render_lifecycle()?;
+lifecycle.set_mode(MODE_SUSPENDED, 0)?;
+let hidden = lifecycle.snapshot()?;
+assert_eq!(hidden.phase, PHASE_SUSPENDED);
+// Keep the window hidden until a later callback reports PHASE_RENDERING and
+// FLAG_REBUILD_READY after MODE_RENDERING is requested.
+# Ok::<(), stalkore_sdk_api::Error>(())
+```
+
+`MODE_SUSPENDED` suppresses visual submission while retaining the logical
+session. `MODE_RENDERING` starts a non-blocking restore gate. A provider must
+report `PHASE_RESTORING` until the current object-local bindings have been
+rebuilt, then report `PHASE_RENDERING | FLAG_REBUILD_READY` before a consumer
+shows its window. `PHASE_FAILED` is terminal for that transition; consumers
+must keep the window hidden and surface the failure.
+
+`OPTION_RELEASE_ATLAS_SPARES` is an explicit provider-specific option. It does
+not mean that the Direct3D device, textures or private allocations were freed.
+`released_spares` is a counter of provider-owned spare entries, not a byte
+count. `scene_generation` is zero when a provider cannot expose a stable
+generation token.
+
+All calls require the SDK's READY/TICK callback on its owning UI thread. The
+service is optional, and a missing service must leave existing visibility,
+pacing and process-memory consumers usable.

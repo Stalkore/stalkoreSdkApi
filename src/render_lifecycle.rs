@@ -1,0 +1,104 @@
+//! Optional render suspension and show-time rebuild coordination.
+//!
+//! The service is intentionally small: the provider owns native dispatch and
+//! resource lifetime, while a consumer requests only the desired mode and
+//! waits for the reported rebuild-ready state before showing its window.
+use crate::{status, ApiHeader, Error, Status};
+
+pub const CAP_RENDER_SUSPENSION: u32 = 1;
+pub const OPTION_RELEASE_ATLAS_SPARES: u32 = 1;
+
+pub const MODE_RENDERING: u32 = 0;
+pub const MODE_SUSPENDED: u32 = 1;
+
+pub const PHASE_RENDERING: u32 = 0;
+pub const PHASE_SUSPENDED: u32 = 1;
+pub const PHASE_RESTORING: u32 = 2;
+pub const PHASE_FAILED: u32 = 3;
+
+pub const FLAG_MAP_READY: u32 = 1;
+pub const FLAG_RENDER_SUPPRESSED: u32 = 1 << 1;
+pub const FLAG_REBUILD_READY: u32 = 1 << 2;
+pub const FLAG_RESOURCE_RELEASE_REQUESTED: u32 = 1 << 3;
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RenderLifecycleSnapshotV1 {
+    pub header: ApiHeader,
+    pub capabilities: u32,
+    pub phase: u32,
+    pub flags: u32,
+    pub reserved: u32,
+    /// Provider-owned scene identity. Zero means that the provider has no
+    /// stable generation for the current client build.
+    pub scene_generation: u64,
+    pub suppressed_frames: u64,
+    pub forwarded_frames: u64,
+    pub released_spares: u32,
+    pub reserved_tail: u32,
+}
+
+impl Default for RenderLifecycleSnapshotV1 {
+    fn default() -> Self {
+        Self {
+            header: ApiHeader::of::<Self>(),
+            capabilities: 0,
+            phase: PHASE_FAILED,
+            flags: 0,
+            reserved: 0,
+            scene_generation: 0,
+            suppressed_frames: 0,
+            forwarded_frames: 0,
+            released_spares: 0,
+            reserved_tail: 0,
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct RenderLifecycleApiV1 {
+    pub header: ApiHeader,
+    pub snapshot: Option<unsafe extern "C" fn(*mut RenderLifecycleSnapshotV1) -> Status>,
+    /// `MODE_RENDERING` restores native rendering and starts the provider's
+    /// hidden rebuild gate. `MODE_SUSPENDED` suppresses visual submission.
+    pub set_mode: Option<unsafe extern "C" fn(u32, u32) -> Status>,
+}
+
+#[derive(Clone, Copy)]
+pub struct RenderLifecycle(pub(crate) &'static RenderLifecycleApiV1);
+
+impl RenderLifecycle {
+    pub fn snapshot(self) -> Result<RenderLifecycleSnapshotV1, Error> {
+        let mut value = RenderLifecycleSnapshotV1::default();
+        status::check(unsafe {
+            self.0.snapshot.ok_or(Error(status::UNKNOWN_SERVICE))?(&mut value)
+        })?;
+        if !value.header.supports::<RenderLifecycleSnapshotV1>() || value.phase > PHASE_FAILED {
+            return Err(Error(status::INCOMPATIBLE_CLIENT));
+        }
+        Ok(value)
+    }
+
+    pub fn set_mode(self, mode: u32, options: u32) -> Result<(), Error> {
+        if mode > MODE_SUSPENDED || options & !OPTION_RELEASE_ATLAS_SPARES != 0 {
+            return Err(Error(status::INVALID_ARGUMENT));
+        }
+        status::check(unsafe {
+            self.0.set_mode.ok_or(Error(status::UNKNOWN_SERVICE))?(mode, options)
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_report_a_failed_provider_without_capabilities() {
+        let snapshot = RenderLifecycleSnapshotV1::default();
+        assert_eq!(snapshot.phase, PHASE_FAILED);
+        assert_eq!(snapshot.capabilities, 0);
+        assert!(snapshot.header.supports::<RenderLifecycleSnapshotV1>());
+    }
+}

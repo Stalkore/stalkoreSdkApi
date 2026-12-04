@@ -1,8 +1,8 @@
 use crate::{
     client::Client, frame_pacing::FramePacing, presentation::Presentation,
-    process_memory::ProcessMemory, scheduler::Scheduler, status, ApiHeader, Error,
-    QueryInterfaceV1, ABI_VERSION, CLIENT_SERVICE, FRAME_PACING_SERVICE, PRESENTATION_SERVICE,
-    PROCESS_MEMORY_SERVICE, SCHEDULER_SERVICE,
+    process_memory::ProcessMemory, render_lifecycle::RenderLifecycle, scheduler::Scheduler, status,
+    ApiHeader, Error, QueryInterfaceV1, ABI_VERSION, CLIENT_SERVICE, FRAME_PACING_SERVICE,
+    PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE, RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE,
 };
 
 #[derive(Clone, Copy)]
@@ -117,5 +117,8 @@ impl SdkApi {
     }
     pub fn process_memory(self) -> Result<ProcessMemory, Error> {
         self.table(PROCESS_MEMORY_SERVICE).map(ProcessMemory)
+    }
+    pub fn render_lifecycle(self) -> Result<RenderLifecycle, Error> {
+        self.table(RENDER_LIFECYCLE_SERVICE).map(RenderLifecycle)
     }
 }

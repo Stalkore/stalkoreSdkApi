@@ -1,4 +1,4 @@
-use stalkore_sdk_api::{client::*, scheduler::*, *};
+use stalkore_sdk_api::{client::*, render_lifecycle::*, scheduler::*, *};
 use std::{
     mem::{offset_of, size_of},
     sync::atomic::{AtomicU32, Ordering},
@@ -170,6 +170,13 @@ fn abi_layout_is_fixed_for_c_consumers() {
     assert_eq!(offset_of!(ClientApiV1, probe), 8);
     assert_eq!(size_of::<ClientApiV1>(), 8 + 11 * size_of::<usize>());
     assert_eq!(size_of::<SchedulerApiV1>(), 8 + 2 * size_of::<usize>());
+    assert_eq!(size_of::<RenderLifecycleSnapshotV1>(), 56);
+    assert_eq!(offset_of!(RenderLifecycleSnapshotV1, scene_generation), 24);
+    assert_eq!(offset_of!(RenderLifecycleSnapshotV1, released_spares), 48);
+    assert_eq!(
+        size_of::<RenderLifecycleApiV1>(),
+        8 + 2 * size_of::<usize>()
+    );
     assert!(!ApiHeader {
         size: u32::MAX,
         version: 2
