@@ -35,6 +35,15 @@ sprite/UI borrower retirement and show-time reconstruction. The
 `scene_generation` is zero when a provider cannot expose a stable generation
 token.
 
+`OPTION_RELEASE_RENDERER_QUEUES` is the narrowest transient-memory option. A
+provider may advertise `CAP_RENDERER_QUEUE_RELEASE` and select this option only
+after its hidden frame cleanup has proved that every supported transient queue
+is empty. The option releases queue backing arrays only; it does not release
+renderer pools, atlas pages, textures or the Direct3D device. A provider sets
+`FLAG_RENDERER_QUEUES_RELEASED` after a guarded release for the current
+renderer lifetime. Consumers must treat that flag as an operation result, not
+as a promise about private or GPU memory.
+
 When either resource option was requested for the current suspended or restoring
 interval, the provider sets `FLAG_RESOURCE_RELEASE_REQUESTED`. Providers should
 clear it once the interval returns to rendering, including after a failed or

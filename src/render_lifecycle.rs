@@ -6,11 +6,18 @@
 use crate::{status, ApiHeader, Error, Status};
 
 pub const CAP_RENDER_SUSPENSION: u32 = 1;
+/// The provider can discard empty renderer queue backing arrays and let the
+/// native client allocate them again when visible submission resumes.
+pub const CAP_RENDERER_QUEUE_RELEASE: u32 = 1 << 1;
 pub const OPTION_RELEASE_ATLAS_SPARES: u32 = 1;
 /// Clear the active atlas pages after a hidden frame cleanup. Providers must
 /// keep this opt-in until they have proved borrower retirement and rebuild.
 pub const OPTION_RELEASE_ATLAS_PAGES: u32 = 1 << 1;
-pub const RENDER_RESOURCE_OPTIONS: u32 = OPTION_RELEASE_ATLAS_SPARES | OPTION_RELEASE_ATLAS_PAGES;
+/// Release only empty transient renderer queues after a hidden cleanup pass.
+/// Providers must not apply this to pools or device resources.
+pub const OPTION_RELEASE_RENDERER_QUEUES: u32 = 1 << 2;
+pub const RENDER_RESOURCE_OPTIONS: u32 =
+    OPTION_RELEASE_ATLAS_SPARES | OPTION_RELEASE_ATLAS_PAGES | OPTION_RELEASE_RENDERER_QUEUES;
 
 pub const MODE_RENDERING: u32 = 0;
 pub const MODE_SUSPENDED: u32 = 1;
@@ -26,6 +33,9 @@ pub const FLAG_REBUILD_READY: u32 = 1 << 2;
 /// A resource-release option was selected for the current suspended interval.
 /// This does not prove that bytes or GPU allocations were released.
 pub const FLAG_RESOURCE_RELEASE_REQUESTED: u32 = 1 << 3;
+/// The provider completed at least one guarded transient-queue release for
+/// the current renderer lifetime.
+pub const FLAG_RENDERER_QUEUES_RELEASED: u32 = 1 << 4;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -108,5 +118,20 @@ mod tests {
         assert_eq!(snapshot.phase, PHASE_FAILED);
         assert_eq!(snapshot.capabilities, 0);
         assert!(snapshot.header.supports::<RenderLifecycleSnapshotV1>());
+    }
+
+    #[test]
+    fn resource_options_and_queue_completion_flag_are_disjoint() {
+        assert_eq!(
+            RENDER_RESOURCE_OPTIONS,
+            OPTION_RELEASE_ATLAS_SPARES
+                | OPTION_RELEASE_ATLAS_PAGES
+                | OPTION_RELEASE_RENDERER_QUEUES
+        );
+        assert_eq!(CAP_RENDERER_QUEUE_RELEASE & CAP_RENDER_SUSPENSION, 0);
+        assert_eq!(
+            FLAG_RENDERER_QUEUES_RELEASED & FLAG_RESOURCE_RELEASE_REQUESTED,
+            0
+        );
     }
 }
