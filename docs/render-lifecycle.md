@@ -30,6 +30,12 @@ not mean that the Direct3D device, textures or private allocations were freed.
 count. `scene_generation` is zero when a provider cannot expose a stable
 generation token.
 
+The first live LATAM opt-in trial reported 47 released spare entries and
+survived four hide/show rebuild cycles. It validated the bounded provider
+operation, not a general resource teardown or a measurable private/GPU-memory
+reduction; consumers must keep the option disabled unless they have the same
+carrier/profile and their own matched measurements.
+
 All calls require the SDK's READY/TICK callback on its owning UI thread. The
 service is optional, and a missing service must leave existing visibility,
 pacing and process-memory consumers usable.
