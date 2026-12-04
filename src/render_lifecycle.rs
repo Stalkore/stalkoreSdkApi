@@ -7,6 +7,10 @@ use crate::{status, ApiHeader, Error, Status};
 
 pub const CAP_RENDER_SUSPENSION: u32 = 1;
 pub const OPTION_RELEASE_ATLAS_SPARES: u32 = 1;
+/// Clear the active atlas pages after a hidden frame cleanup. Providers must
+/// keep this opt-in until they have proved borrower retirement and rebuild.
+pub const OPTION_RELEASE_ATLAS_PAGES: u32 = 1 << 1;
+pub const RENDER_RESOURCE_OPTIONS: u32 = OPTION_RELEASE_ATLAS_SPARES | OPTION_RELEASE_ATLAS_PAGES;
 
 pub const MODE_RENDERING: u32 = 0;
 pub const MODE_SUSPENDED: u32 = 1;
@@ -35,7 +39,9 @@ pub struct RenderLifecycleSnapshotV1 {
     pub suppressed_frames: u64,
     pub forwarded_frames: u64,
     pub released_spares: u32,
-    pub reserved_tail: u32,
+    /// Number of active-atlas clear operations completed by the provider.
+    /// This occupies the v1 reserved tail without changing the ABI size.
+    pub released_atlas_clears: u32,
 }
 
 impl Default for RenderLifecycleSnapshotV1 {
@@ -50,7 +56,7 @@ impl Default for RenderLifecycleSnapshotV1 {
             suppressed_frames: 0,
             forwarded_frames: 0,
             released_spares: 0,
-            reserved_tail: 0,
+            released_atlas_clears: 0,
         }
     }
 }
@@ -81,7 +87,7 @@ impl RenderLifecycle {
     }
 
     pub fn set_mode(self, mode: u32, options: u32) -> Result<(), Error> {
-        if mode > MODE_SUSPENDED || options & !OPTION_RELEASE_ATLAS_SPARES != 0 {
+        if mode > MODE_SUSPENDED || options & !RENDER_RESOURCE_OPTIONS != 0 {
             return Err(Error(status::INVALID_ARGUMENT));
         }
         status::check(unsafe {

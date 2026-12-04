@@ -174,6 +174,10 @@ fn abi_layout_is_fixed_for_c_consumers() {
     assert_eq!(offset_of!(RenderLifecycleSnapshotV1, scene_generation), 24);
     assert_eq!(offset_of!(RenderLifecycleSnapshotV1, released_spares), 48);
     assert_eq!(
+        offset_of!(RenderLifecycleSnapshotV1, released_atlas_clears),
+        52
+    );
+    assert_eq!(
         size_of::<RenderLifecycleApiV1>(),
         8 + 2 * size_of::<usize>()
     );

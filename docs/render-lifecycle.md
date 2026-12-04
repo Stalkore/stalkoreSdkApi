@@ -27,8 +27,13 @@ must keep the window hidden and surface the failure.
 `OPTION_RELEASE_ATLAS_SPARES` is an explicit provider-specific option. It does
 not mean that the Direct3D device, textures or private allocations were freed.
 `released_spares` is a counter of provider-owned spare entries, not a byte
-count. `scene_generation` is zero when a provider cannot expose a stable
-generation token.
+count. `OPTION_RELEASE_ATLAS_PAGES` is a separate, stronger opt-in: it clears
+the provider's active atlas pages after a hidden frame cleanup. It is not a
+device teardown and is unsafe for providers that have not proved external
+sprite/UI borrower retirement and show-time reconstruction. The
+`released_atlas_clears` field counts completed provider clear operations;
+`scene_generation` is zero when a provider cannot expose a stable generation
+token.
 
 The first live LATAM opt-in trial reported 47 released spare entries and
 survived four hide/show rebuild cycles. It validated the bounded provider
