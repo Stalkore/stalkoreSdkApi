@@ -35,6 +35,12 @@ sprite/UI borrower retirement and show-time reconstruction. The
 `scene_generation` is zero when a provider cannot expose a stable generation
 token.
 
+When either resource option was requested for the current suspended or restoring
+interval, the provider sets `FLAG_RESOURCE_RELEASE_REQUESTED`. Providers should
+clear it once the interval returns to rendering, including after a failed or
+superseded request. This is a request/selection indicator, not proof that bytes
+or GPU allocations were released.
+
 The first live LATAM opt-in trial reported 47 released spare entries and
 survived four hide/show rebuild cycles. It validated the bounded provider
 operation, not a general resource teardown or a measurable private/GPU-memory

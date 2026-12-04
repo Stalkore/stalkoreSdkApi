@@ -23,6 +23,8 @@ pub const PHASE_FAILED: u32 = 3;
 pub const FLAG_MAP_READY: u32 = 1;
 pub const FLAG_RENDER_SUPPRESSED: u32 = 1 << 1;
 pub const FLAG_REBUILD_READY: u32 = 1 << 2;
+/// A resource-release option was selected for the current suspended interval.
+/// This does not prove that bytes or GPU allocations were released.
 pub const FLAG_RESOURCE_RELEASE_REQUESTED: u32 = 1 << 3;
 
 #[repr(C)]
