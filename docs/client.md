@@ -34,6 +34,12 @@ login to its native start. They request the client's existing flow rather than
 constructing a second authentication connection. Server and character indices
 are zero-based. Character selection checks an occupied, non-deleting record.
 
+An optional prelogin service confirms a previously accepted license and selects
+an explicitly configured zero-based region using a fresh mode token. It uses the
+same UI-thread and lifetime rules as the client service. Providers may reject
+unsupported regions or clients. Callers retain responsibility for the user's
+prior acceptance; the service does not indicate that terms were reviewed.
+
 `pin_ready(mode, count)` and `pin_key(mode, key, count)` validate the existing PIN
 dialog, expected input count and enabled controls. Digits are 0–9; key 10 means
 confirm and requires count 4. The adapter handles randomized keypad layout.
