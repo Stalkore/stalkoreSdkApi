@@ -29,6 +29,8 @@ pub const FLAG_LOGIN_STAGE_VALID: u32 = 128;
 pub const DIALOG_NONE: u32 = 0;
 pub const DIALOG_DISCONNECTED: u32 = 1;
 pub const DIALOG_CONNECTION_FAILURE: u32 = 2;
+/// A generic client message box; content may require user attention.
+pub const DIALOG_MESSAGE_BOX: u32 = 3;
 pub const PIN_CONFIRM: u32 = 10;
 
 #[repr(C)]

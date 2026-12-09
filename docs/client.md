@@ -26,7 +26,7 @@ Consumers compare them for equality rather than ordering.
 | `MODAL` | A native modal window is present |
 | `MAP_DISCONNECTED` | Connection state confirms a closed map connection |
 | `PIN_PRESENT` / `PIN_READY` | Existing PIN UI present / eligible for empty four-digit entry |
-| `dialog_kind` | Known disconnect or connection-failure class; independent of localized text |
+| `dialog_kind` | Known disconnect, connection-failure, or generic message box |
 
 Actions open/select the account, request native login, select a server/character,
 enter a logical PIN key, acknowledge a classified dialog or return a stalled
@@ -49,5 +49,8 @@ automatically. PIN creation, change and edit flows are outside this contract.
 `acknowledge_dialog(token, connection_failed)` requires a fresh classified token.
 The context boolean is encoded as 0/1 on the C boundary. A generic connection
 failure notice is recoverable only in a failed login/connection context; normal
-map notices must remain open. Acknowledgment and return-to-login can retire
+map notices must remain open. A generic message-box classification identifies
+a verified native window without interpreting its text; consumers decide
+whether to close it. Providers must revalidate its identity before acting.
+Acknowledgment and return-to-login can retire
 windows and modes. Login policy, retry budgets and delays remain in consumers.
