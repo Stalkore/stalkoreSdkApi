@@ -18,7 +18,8 @@ enum {
     STALKORE_FRAME_PACING_SERVICE = 4,
     STALKORE_PROCESS_MEMORY_SERVICE = 5,
     STALKORE_RENDER_LIFECYCLE_SERVICE = 6, STALKORE_PRELOGIN_SERVICE = 7,
-    STALKORE_MOVEMENT_SERVICE = 8,
+    STALKORE_MOVEMENT_SERVICE = 8, STALKORE_ATTACK_SERVICE = 9, STALKORE_SKILL_SERVICE = 10,
+    STALKORE_NPC_SERVICE = 11,
     STALKORE_OK = 0, STALKORE_NOT_READY = 1, STALKORE_UNSUPPORTED_CLIENT = 2,
     STALKORE_INVALID_ARGUMENT = 3, STALKORE_WRONG_THREAD = 4, STALKORE_STALE_HANDLE = 5,
     STALKORE_INCOMPATIBLE_CLIENT = 6, STALKORE_INTERNAL_ERROR = 7,
@@ -80,6 +81,27 @@ typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *request)(uint32_t mode, uint32_t x, uint32_t y);
 } StalkoreMovementApiV1;
+/* Dispatch only; repeat is 0 for one attack or 1 for continuous attack.
+   Requires the SDK UI thread and a current map-mode token. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *request)(uint32_t mode, uint32_t target, uint32_t repeat);
+} StalkoreAttackApiV1;
+/* UI-thread dispatch only; requests do not guarantee a performed skill. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *target)(uint32_t mode, uint32_t skill, uint32_t level, uint32_t target);
+    StalkoreStatus (STALKORE_CALL *ground)(uint32_t mode, uint32_t skill, uint32_t level, uint32_t x, uint32_t y);
+} StalkoreSkillApiV1;
+/* Callbacks are optional and require the UI thread and current map token. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *contact)(uint32_t mode, uint32_t id, uint32_t sprite);
+    StalkoreStatus (STALKORE_CALL *advance)(uint32_t mode, uint32_t id);
+    StalkoreStatus (STALKORE_CALL *choose)(uint32_t mode, uint32_t id, uint32_t selection);
+    StalkoreStatus (STALKORE_CALL *close)(uint32_t mode, uint32_t id);
+    StalkoreStatus (STALKORE_CALL *number)(uint32_t mode, uint32_t id, uint32_t number);
+} StalkoreNpcApiV1;
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *confirm_license)(uint32_t mode);

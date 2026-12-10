@@ -1,14 +1,17 @@
 //! Public, versioned C contracts and Rust bindings for SDK-owned client services.
 //! This crate contains no client addresses, profiles, hooks or login policy.
 mod api;
+pub mod attack;
 pub mod client;
 pub mod frame_pacing;
 pub mod movement;
+pub mod npc;
 pub mod prelogin;
 pub mod presentation;
 pub mod process_memory;
 pub mod render_lifecycle;
 pub mod scheduler;
+pub mod skill;
 pub mod status;
 pub use api::SdkApi;
 pub use status::{Error, Status};
@@ -22,6 +25,9 @@ pub const PROCESS_MEMORY_SERVICE: u32 = 5;
 pub const RENDER_LIFECYCLE_SERVICE: u32 = 6;
 pub const PRELOGIN_SERVICE: u32 = 7;
 pub const MOVEMENT_SERVICE: u32 = 8;
+pub const ATTACK_SERVICE: u32 = 9;
+pub const SKILL_SERVICE: u32 = 10;
+pub const NPC_SERVICE: u32 = 11;
 pub const QUERY_EXPORT: &std::ffi::CStr = c"StalkoreSdkQueryInterfaceV1";
 
 #[repr(C)]

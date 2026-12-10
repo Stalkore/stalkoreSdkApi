@@ -1,9 +1,10 @@
 use crate::{
-    client::Client, frame_pacing::FramePacing, movement::Movement, prelogin::Prelogin,
-    presentation::Presentation, process_memory::ProcessMemory, render_lifecycle::RenderLifecycle,
-    scheduler::Scheduler, status, ApiHeader, Error, QueryInterfaceV1, ABI_VERSION, CLIENT_SERVICE,
-    FRAME_PACING_SERVICE, MOVEMENT_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE,
-    PROCESS_MEMORY_SERVICE, RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE,
+    attack::Attack, client::Client, frame_pacing::FramePacing, movement::Movement, npc::Npc,
+    prelogin::Prelogin, presentation::Presentation, process_memory::ProcessMemory,
+    render_lifecycle::RenderLifecycle, scheduler::Scheduler, skill::Skill, status, ApiHeader,
+    Error, QueryInterfaceV1, ABI_VERSION, ATTACK_SERVICE, CLIENT_SERVICE, FRAME_PACING_SERVICE,
+    MOVEMENT_SERVICE, NPC_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE,
+    RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE, SKILL_SERVICE,
 };
 
 #[derive(Clone, Copy)]
@@ -109,6 +110,15 @@ impl SdkApi {
     }
     pub fn movement(self) -> Result<Movement, Error> {
         self.table(MOVEMENT_SERVICE).map(Movement)
+    }
+    pub fn attack(self) -> Result<Attack, Error> {
+        self.table(ATTACK_SERVICE).map(Attack)
+    }
+    pub fn skill(self) -> Result<Skill, Error> {
+        self.table(SKILL_SERVICE).map(Skill)
+    }
+    pub fn npc(self) -> Result<Npc, Error> {
+        self.table(NPC_SERVICE).map(Npc)
     }
     pub fn prelogin(self) -> Result<Prelogin, Error> {
         self.table(PRELOGIN_SERVICE).map(Prelogin)

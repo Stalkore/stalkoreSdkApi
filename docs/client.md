@@ -60,3 +60,28 @@ The separate versioned movement service accepts a current map-mode token and
 cell coordinates on the SDK UI thread. A successful result reports dispatch,
 not server acceptance or arrival. Unsupported clients and stale tokens fail
 explicitly; callers must observe the game state to confirm the result.
+
+## Native attacks and skills
+
+The versioned attack and skill services accept an opaque current map-mode token
+on the owning UI thread. Attack requests specify a target and single or repeat
+mode. Skill requests specify either a target or a ground cell. A successful
+return confirms dispatch only; the client or server may decline the action.
+Providers must reject stale sessions, invalid arguments and unsupported forms.
+Ground skills requiring text or path metadata require separate support. A ROza
+attack was observed in a live session; skills still require live validation.
+
+## Native NPC interactions
+
+The NPC service has a typed contact operation and optional dialogue-reply
+callbacks. A consumer must check whether a reply callback is supported before
+requesting it. Contact takes a current map token, an NPC ID and its observed
+sprite. Successful dispatch does not confirm that a dialogue opened.
+The ROza provider also supports advancing or closing the matching native text
+window and selecting an existing entry in the observed choice-window class.
+It rejects stale tokens, other NPCs, unexpected windows and unsupported
+responses. Menu cancellation, numbers and text input are not yet supported.
+ROza contact, text advancement and one menu choice were observed in a live
+session. Other dialogue forms and edge cases still require live validation. A
+queued or dispatched request does not guarantee that the client or server
+accepted it.
