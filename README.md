@@ -37,6 +37,12 @@ There is no API executable or additional runtime DLL to install. The
 versioned C tables exported by the loaded SDK. The first consumer is
 [stalkoreAutoLogin](https://github.com/Stalkore/stalkoreAutoLogin).
 
+An explicit x86 release build (`cargo build --locked --release --target
+i686-pc-windows-msvc --jobs 1`) places the Rust library under
+`target/i686-pc-windows-msvc/release/` relative to this repository. Omitting
+`--release` selects `debug`. Without `--target`, Cargo uses the configured
+target, or the host target by default.
+
 ```mermaid
 flowchart LR
     Plugin[Plugin policy] --> API[stalkoreSdkApi contracts]
