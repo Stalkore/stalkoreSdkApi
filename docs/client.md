@@ -54,3 +54,9 @@ a verified native window without interpreting its text; consumers decide
 whether to close it. Providers must revalidate its identity before acting.
 Acknowledgment and return-to-login can retire
 windows and modes. Login policy, retry budgets and delays remain in consumers.
+## Native movement
+
+The separate versioned movement service accepts a current map-mode token and
+cell coordinates on the SDK UI thread. A successful result reports dispatch,
+not server acceptance or arrival. Unsupported clients and stale tokens fail
+explicitly; callers must observe the game state to confirm the result.

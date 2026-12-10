@@ -18,6 +18,7 @@ enum {
     STALKORE_FRAME_PACING_SERVICE = 4,
     STALKORE_PROCESS_MEMORY_SERVICE = 5,
     STALKORE_RENDER_LIFECYCLE_SERVICE = 6, STALKORE_PRELOGIN_SERVICE = 7,
+    STALKORE_MOVEMENT_SERVICE = 8,
     STALKORE_OK = 0, STALKORE_NOT_READY = 1, STALKORE_UNSUPPORTED_CLIENT = 2,
     STALKORE_INVALID_ARGUMENT = 3, STALKORE_WRONG_THREAD = 4, STALKORE_STALE_HANDLE = 5,
     STALKORE_INCOMPATIBLE_CLIENT = 6, STALKORE_INTERNAL_ERROR = 7,
@@ -74,6 +75,11 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *acknowledge_dialog)(uint32_t dialog, uint32_t connection_failed);
     StalkoreStatus (STALKORE_CALL *return_to_login)(uint32_t mode);
 } StalkoreClientApiV1;
+/* UI-thread only; success means dispatch, not confirmed arrival. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *request)(uint32_t mode, uint32_t x, uint32_t y);
+} StalkoreMovementApiV1;
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *confirm_license)(uint32_t mode);

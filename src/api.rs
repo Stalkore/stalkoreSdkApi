@@ -1,9 +1,9 @@
 use crate::{
-    client::Client, frame_pacing::FramePacing, prelogin::Prelogin, presentation::Presentation,
-    process_memory::ProcessMemory, render_lifecycle::RenderLifecycle, scheduler::Scheduler, status,
-    ApiHeader, Error, QueryInterfaceV1, ABI_VERSION, CLIENT_SERVICE, FRAME_PACING_SERVICE,
-    PRELOGIN_SERVICE, PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE, RENDER_LIFECYCLE_SERVICE,
-    SCHEDULER_SERVICE,
+    client::Client, frame_pacing::FramePacing, movement::Movement, prelogin::Prelogin,
+    presentation::Presentation, process_memory::ProcessMemory, render_lifecycle::RenderLifecycle,
+    scheduler::Scheduler, status, ApiHeader, Error, QueryInterfaceV1, ABI_VERSION, CLIENT_SERVICE,
+    FRAME_PACING_SERVICE, MOVEMENT_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE,
+    PROCESS_MEMORY_SERVICE, RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE,
 };
 
 #[derive(Clone, Copy)]
@@ -106,6 +106,9 @@ impl SdkApi {
     }
     pub fn client(self) -> Result<Client, Error> {
         self.table(CLIENT_SERVICE).map(Client)
+    }
+    pub fn movement(self) -> Result<Movement, Error> {
+        self.table(MOVEMENT_SERVICE).map(Movement)
     }
     pub fn prelogin(self) -> Result<Prelogin, Error> {
         self.table(PRELOGIN_SERVICE).map(Prelogin)
