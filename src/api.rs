@@ -1,10 +1,10 @@
 use crate::{
-    attack::Attack, client::Client, frame_pacing::FramePacing, movement::Movement, npc::Npc,
-    prelogin::Prelogin, presentation::Presentation, process_memory::ProcessMemory,
+    attack::Attack, client::Client, frame_pacing::FramePacing, item::Item, movement::Movement,
+    npc::Npc, prelogin::Prelogin, presentation::Presentation, process_memory::ProcessMemory,
     render_lifecycle::RenderLifecycle, scheduler::Scheduler, skill::Skill, status, ApiHeader,
     Error, QueryInterfaceV1, ABI_VERSION, ATTACK_SERVICE, CLIENT_SERVICE, FRAME_PACING_SERVICE,
-    MOVEMENT_SERVICE, NPC_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE,
-    RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE, SKILL_SERVICE,
+    ITEM_SERVICE, MOVEMENT_SERVICE, NPC_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE,
+    PROCESS_MEMORY_SERVICE, RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE, SKILL_SERVICE,
 };
 
 #[derive(Clone, Copy)]
@@ -119,6 +119,9 @@ impl SdkApi {
     }
     pub fn npc(self) -> Result<Npc, Error> {
         self.table(NPC_SERVICE).map(Npc)
+    }
+    pub fn item(self) -> Result<Item, Error> {
+        self.table(ITEM_SERVICE).map(Item)
     }
     pub fn prelogin(self) -> Result<Prelogin, Error> {
         self.table(PRELOGIN_SERVICE).map(Prelogin)

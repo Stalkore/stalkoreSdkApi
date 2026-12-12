@@ -1,6 +1,6 @@
 use stalkore_sdk_api::{
-    attack::AttackApiV1, npc::NpcApiV1, skill::SkillApiV1, status, ApiHeader, SdkApi, ABI_VERSION,
-    ATTACK_SERVICE, NPC_SERVICE, SKILL_SERVICE,
+    attack::AttackApiV1, item::ItemApiV1, npc::NpcApiV1, skill::SkillApiV1, status, ApiHeader,
+    SdkApi, ABI_VERSION, ATTACK_SERVICE, ITEM_SERVICE, NPC_SERVICE, SKILL_SERVICE,
 };
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -30,6 +30,13 @@ unsafe extern "C" fn contact(mode: u32, id: u32, sprite: u32) -> i32 {
     CALLS.fetch_add(1, Ordering::AcqRel);
     status::OK
 }
+unsafe extern "C" fn pickup(mode: u32, item: u32) -> i32 {
+    if mode != 7 || item == 0 {
+        return status::INVALID_ARGUMENT;
+    }
+    CALLS.fetch_add(1, Ordering::AcqRel);
+    status::OK
+}
 
 static ATTACK: AttackApiV1 = AttackApiV1 {
     header: ApiHeader::of::<AttackApiV1>(),
@@ -48,6 +55,10 @@ static NPC: NpcApiV1 = NpcApiV1 {
     close: None,
     number: None,
 };
+static ITEM: ItemApiV1 = ItemApiV1 {
+    header: ApiHeader::of::<ItemApiV1>(),
+    pickup: Some(pickup),
+};
 
 unsafe extern "C" fn query(service: u32, version: u32, out: *mut *const ApiHeader) -> i32 {
     if version != ABI_VERSION {
@@ -57,6 +68,7 @@ unsafe extern "C" fn query(service: u32, version: u32, out: *mut *const ApiHeade
         ATTACK_SERVICE => &ATTACK.header,
         SKILL_SERVICE => &SKILL.header,
         NPC_SERVICE => &NPC.header,
+        ITEM_SERVICE => &ITEM.header,
         _ => return status::UNKNOWN_SERVICE,
     };
     unsafe { out.write(table) };
@@ -73,5 +85,12 @@ fn typed_actions_cross_the_abi_and_do_not_imply_game_success() {
     assert!(npc.contact_supported());
     assert!(!npc.replies_supported());
     assert_eq!(npc.contact(7, 2, 3), Ok(true));
-    assert_eq!(CALLS.load(Ordering::Acquire), 3);
+    let item = api.item().unwrap();
+    assert!(item.pickup_supported());
+    assert_eq!(item.pickup(7, 4), Ok(true));
+    assert_eq!(
+        item.pickup(7, 0),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert_eq!(CALLS.load(Ordering::Acquire), 4);
 }

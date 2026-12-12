@@ -19,7 +19,7 @@ enum {
     STALKORE_PROCESS_MEMORY_SERVICE = 5,
     STALKORE_RENDER_LIFECYCLE_SERVICE = 6, STALKORE_PRELOGIN_SERVICE = 7,
     STALKORE_MOVEMENT_SERVICE = 8, STALKORE_ATTACK_SERVICE = 9, STALKORE_SKILL_SERVICE = 10,
-    STALKORE_NPC_SERVICE = 11,
+    STALKORE_NPC_SERVICE = 11, STALKORE_ITEM_SERVICE = 12,
     STALKORE_OK = 0, STALKORE_NOT_READY = 1, STALKORE_UNSUPPORTED_CLIENT = 2,
     STALKORE_INVALID_ARGUMENT = 3, STALKORE_WRONG_THREAD = 4, STALKORE_STALE_HANDLE = 5,
     STALKORE_INCOMPATIBLE_CLIENT = 6, STALKORE_INTERNAL_ERROR = 7,
@@ -102,6 +102,11 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *close)(uint32_t mode, uint32_t id);
     StalkoreStatus (STALKORE_CALL *number)(uint32_t mode, uint32_t id, uint32_t number);
 } StalkoreNpcApiV1;
+/* UI-thread dispatch only; pickup does not guarantee inventory acquisition. */
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *pickup)(uint32_t mode, uint32_t item);
+} StalkoreItemApiV1;
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *confirm_license)(uint32_t mode);

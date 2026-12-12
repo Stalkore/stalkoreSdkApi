@@ -61,6 +61,13 @@ cell coordinates on the SDK UI thread. A successful result reports dispatch,
 not server acceptance or arrival. Unsupported clients and stale tokens fail
 explicitly; callers must observe the game state to confirm the result.
 
+## Native item pickup
+
+The item service requests pickup of a ground-item identity through the client
+on the owning UI thread using the current map-mode token. Acceptance means only
+that dispatch occurred: the item may have disappeared, be out of range, or be
+rejected by the server. Clients without the operation report it as unsupported.
+
 ## Native attacks and skills
 
 The versioned attack and skill services accept an opaque current map-mode token

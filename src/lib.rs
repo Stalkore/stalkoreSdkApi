@@ -4,6 +4,7 @@ mod api;
 pub mod attack;
 pub mod client;
 pub mod frame_pacing;
+pub mod item;
 pub mod movement;
 pub mod npc;
 pub mod prelogin;
@@ -28,6 +29,7 @@ pub const MOVEMENT_SERVICE: u32 = 8;
 pub const ATTACK_SERVICE: u32 = 9;
 pub const SKILL_SERVICE: u32 = 10;
 pub const NPC_SERVICE: u32 = 11;
+pub const ITEM_SERVICE: u32 = 12;
 pub const QUERY_EXPORT: &std::ffi::CStr = c"StalkoreSdkQueryInterfaceV1";
 
 #[repr(C)]
