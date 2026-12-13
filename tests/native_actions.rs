@@ -38,6 +38,28 @@ unsafe extern "C" fn pickup(mode: u32, item: u32) -> i32 {
     status::OK
 }
 
+unsafe extern "C" fn equip(mode: u32, index: u32, location: u32) -> i32 {
+    if mode != 7 || index == 0 || index > 65535 || location == 0 || location >= 1 << 22 {
+        return status::INVALID_ARGUMENT;
+    }
+    CALLS.fetch_add(1, Ordering::AcqRel);
+    status::OK
+}
+unsafe extern "C" fn unequip(mode: u32, slot: u32) -> i32 {
+    if mode != 7 || !(slot <= 9 || slot == 15) {
+        return status::INVALID_ARGUMENT;
+    }
+    CALLS.fetch_add(1, Ordering::AcqRel);
+    status::OK
+}
+unsafe extern "C" fn use_item(mode: u32, index: u32) -> i32 {
+    if mode != 7 || index == 0 || index > 65535 {
+        return status::INVALID_ARGUMENT;
+    }
+    CALLS.fetch_add(1, Ordering::AcqRel);
+    status::OK
+}
+
 static ATTACK: AttackApiV1 = AttackApiV1 {
     header: ApiHeader::of::<AttackApiV1>(),
     request: Some(attack),
@@ -58,6 +80,9 @@ static NPC: NpcApiV1 = NpcApiV1 {
 static ITEM: ItemApiV1 = ItemApiV1 {
     header: ApiHeader::of::<ItemApiV1>(),
     pickup: Some(pickup),
+    equip: Some(equip),
+    unequip: Some(unequip),
+    use_item: Some(use_item),
 };
 
 unsafe extern "C" fn query(service: u32, version: u32, out: *mut *const ApiHeader) -> i32 {
@@ -92,5 +117,32 @@ fn typed_actions_cross_the_abi_and_do_not_imply_game_success() {
         item.pickup(7, 0),
         Err(status::Error(status::INVALID_ARGUMENT))
     );
-    assert_eq!(CALLS.load(Ordering::Acquire), 4);
+    assert!(item.equip_supported());
+    assert_eq!(item.equip(7, 3, 2), Ok(true));
+    assert_eq!(
+        item.equip(7, 0, 2),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert_eq!(
+        item.equip(7, 3, 0),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert!(item.unequip_supported());
+    assert_eq!(item.unequip(7, 9), Ok(true));
+    assert_eq!(item.unequip(7, 15), Ok(true));
+    assert_eq!(
+        item.unequip(7, 10),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert!(item.use_item_supported());
+    assert_eq!(item.use_item(7, 5), Ok(true));
+    assert_eq!(
+        item.use_item(7, 0),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert_eq!(CALLS.load(Ordering::Acquire), 8);
+    assert_eq!(
+        std::mem::size_of::<ItemApiV1>(),
+        std::mem::size_of::<ApiHeader>() + 4 * std::mem::size_of::<usize>()
+    );
 }

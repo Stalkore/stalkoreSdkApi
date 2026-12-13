@@ -102,10 +102,13 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *close)(uint32_t mode, uint32_t id);
     StalkoreStatus (STALKORE_CALL *number)(uint32_t mode, uint32_t id, uint32_t number);
 } StalkoreNpcApiV1;
-/* UI-thread dispatch only; pickup does not guarantee inventory acquisition. */
+/* UI-thread dispatch only; no call guarantees the game state changed. */
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *pickup)(uint32_t mode, uint32_t item);
+    StalkoreStatus (STALKORE_CALL *equip)(uint32_t mode, uint32_t index, uint32_t location);
+    StalkoreStatus (STALKORE_CALL *unequip)(uint32_t mode, uint32_t slot);
+    StalkoreStatus (STALKORE_CALL *use_item)(uint32_t mode, uint32_t index);
 } StalkoreItemApiV1;
 typedef struct {
     StalkoreApiHeader header;

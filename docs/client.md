@@ -68,6 +68,17 @@ on the owning UI thread using the current map-mode token. Acceptance means only
 that dispatch occurred: the item may have disappeared, be out of range, or be
 rejected by the server. Clients without the operation report it as unsupported.
 
+## Native equip, take off and use
+
+The item service also wears an inventory item at a position mask, takes off the
+item in an equipment slot (0 to 9, 15 for ammunition) and uses an inventory item
+on the character itself. Each call is dispatch only. The client drops, without
+an error, a request made less than two seconds after the previous equip or take
+off, while a menu or trade window is open and while the character is dead; an
+item that is damaged, on barter or bound on equip is also refused or opens a
+confirmation window. Callers space requests and observe the game state. These
+three operations have not been validated in a live session.
+
 ## Native attacks and skills
 
 The versioned attack and skill services accept an opaque current map-mode token
