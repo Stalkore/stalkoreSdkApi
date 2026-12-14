@@ -15,7 +15,7 @@ _Static_assert(sizeof(StalkoreAttackApiV1) == 8 + sizeof(void (*)(void)), "attac
 _Static_assert(sizeof(StalkoreSkillApiV1) == 8 + 2 * sizeof(void (*)(void)), "skill service ABI");
 _Static_assert(sizeof(StalkoreNpcApiV1) == 8 + 5 * sizeof(void (*)(void)), "NPC service ABI");
 _Static_assert(sizeof(StalkoreItemApiV1) == 8 + 4 * sizeof(void (*)(void)), "item service ABI");
-_Static_assert(sizeof(StalkorePacketReportV1) == 16, "packet report ABI");
+_Static_assert(sizeof(StalkorePacketReportV1) == 56, "packet report ABI");
 _Static_assert(sizeof(StalkorePacketApiV1) == 8 + sizeof(void (*)(void)), "packet service ABI");
 _Static_assert(sizeof(StalkoreClientInfoV1) == 24, "client info ABI");
 _Static_assert(sizeof(StalkoreClientSnapshotV1) == 40, "client snapshot ABI");

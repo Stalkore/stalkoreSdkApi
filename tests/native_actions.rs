@@ -2,7 +2,7 @@ use stalkore_sdk_api::{
     attack::AttackApiV1,
     item::ItemApiV1,
     npc::NpcApiV1,
-    packet::{PacketApiV1, PacketReportV1},
+    packet::{self, PacketApiV1, PacketReportV1},
     skill::SkillApiV1,
     status, ApiHeader, SdkApi, ABI_VERSION, ATTACK_SERVICE, ITEM_SERVICE, NPC_SERVICE,
     PACKET_SERVICE, SKILL_SERVICE,
@@ -106,6 +106,11 @@ unsafe extern "C" fn send_experimental(
     report.write(PacketReportV1 {
         state_before: [1, 2, 3, 4, 5, 6, 7, 8],
         state_after: [packet[2], packet[7], 0, 0, 0, 0, 0, 9],
+        vtable: 0x013f_57d0,
+        table_length: 7,
+        prologues: [[0x55, 0x8b, 0xec, 0x83, 0xec, 0x08, 0x8d, 0x45]; 3],
+        guard: 0,
+        marker_ignored: 1,
     });
     status::OK
 }
@@ -183,21 +188,26 @@ fn the_experimental_packet_service_returns_the_state_report() {
     let packet = unsafe { SdkApi::from_query(query) }.packet().unwrap();
     assert!(packet.send_experimental_supported());
     let wire = [0x3F, 0x0C, 0x1A, 0x01, 0, 0, 0, 0xAA];
-    let (sent, report) = packet.send_experimental(7, &wire).unwrap();
-    assert!(sent);
+    let (sent, report) = packet.send_experimental(7, &wire);
+    assert_eq!(sent, Ok(true));
     assert_eq!(report.state_before, [1, 2, 3, 4, 5, 6, 7, 8]);
     assert_eq!(report.state_after, [0x1A, 0xAA, 0, 0, 0, 0, 0, 9]);
+    assert_eq!(report.vtable, 0x013f_57d0);
+    assert_eq!(report.table_length, 7);
+    assert_eq!(report.prologues[2][..3], [0x55, 0x8b, 0xec]);
     assert_eq!(
-        packet.send_experimental(7, &wire[..7]),
-        Err(status::Error(status::INVALID_ARGUMENT))
+        (report.guard, report.marker_ignored),
+        (packet::GUARD_NONE, 1)
     );
-    assert_eq!(
-        packet.send_experimental(7, &[0x98, 0x09, 0, 0, 0, 0, 0, 0]),
-        Err(status::Error(status::INVALID_ARGUMENT))
-    );
+    // A refusal still returns the report, here the untouched default.
+    for refused in [&wire[..7], &[0x98, 0x09, 0, 0, 0, 0, 0, 0][..]] {
+        let (result, report) = packet.send_experimental(7, refused);
+        assert_eq!(result, Err(status::Error(status::INVALID_ARGUMENT)));
+        assert_eq!(report, PacketReportV1::default());
+    }
     assert_eq!(
         std::mem::size_of::<PacketApiV1>(),
         std::mem::size_of::<ApiHeader>() + std::mem::size_of::<usize>()
     );
-    assert_eq!(std::mem::size_of::<PacketReportV1>(), 16);
+    assert_eq!(std::mem::size_of::<PacketReportV1>(), 56);
 }

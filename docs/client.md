@@ -86,8 +86,13 @@ report)`, that asks the client's own send layer to send the eight wire bytes of
 packet 0x0C3F, the id first and the caller's marker where the client normally
 adds its last byte. It exists to learn where that byte comes from and is not a
 stable contract: the final generic send will be a different service. It reports
-the eight bytes of send-layer state before and after the call. Not validated in
-a live session.
+the eight bytes of send-layer state before and after the call. The report also
+carries what the call saw of the layer, and is filled when the call refuses too:
+the connection object's first dword, the first eight bytes of the length, XOR
+and send functions (zero when unreadable), what the length table gave for the
+packet, the first check that failed (`guard`, 0 when none did) and whether the
+caller's last byte was left out because the table gave seven bytes
+(`marker_ignored`). Not validated in a live session.
 
 ## Native attacks and skills
 

@@ -110,11 +110,28 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *unequip)(uint32_t mode, uint32_t slot);
     StalkoreStatus (STALKORE_CALL *use_item)(uint32_t mode, uint32_t index);
 } StalkoreItemApiV1;
-/* Experimental: the eight bytes of send-layer state read just before and after. */
+/* Experimental: what the call saw of the send layer, filled also when it refused.
+ * state_before/state_after: the eight bytes of connection state read around the
+ * send. vtable: first dword of the connection object. prologues: first eight
+ * bytes of the length, XOR and send functions (zero when unreadable).
+ * table_length: what the length table gave for 0x0C3F (0 when not asked).
+ * guard: first check that failed, 0 when none did. marker_ignored: 1 when the
+ * table gave seven bytes and the caller's last byte was not sent. */
 typedef struct {
     uint8_t state_before[8];
     uint8_t state_after[8];
+    uint32_t vtable;
+    uint32_t table_length;
+    uint8_t prologues[3][8];
+    uint32_t guard;
+    uint32_t marker_ignored;
 } StalkorePacketReportV1;
+#define STALKORE_PACKET_GUARD_NONE 0
+#define STALKORE_PACKET_GUARD_VTABLE 1
+#define STALKORE_PACKET_GUARD_LENGTH_PROLOGUE 2
+#define STALKORE_PACKET_GUARD_XOR_PROLOGUE 3
+#define STALKORE_PACKET_GUARD_SEND_PROLOGUE 4
+#define STALKORE_PACKET_GUARD_TABLE_LENGTH 5
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *send_experimental)(uint32_t mode, const uint8_t *packet,
