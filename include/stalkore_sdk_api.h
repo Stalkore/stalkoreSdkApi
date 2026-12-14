@@ -19,7 +19,7 @@ enum {
     STALKORE_PROCESS_MEMORY_SERVICE = 5,
     STALKORE_RENDER_LIFECYCLE_SERVICE = 6, STALKORE_PRELOGIN_SERVICE = 7,
     STALKORE_MOVEMENT_SERVICE = 8, STALKORE_ATTACK_SERVICE = 9, STALKORE_SKILL_SERVICE = 10,
-    STALKORE_NPC_SERVICE = 11, STALKORE_ITEM_SERVICE = 12,
+    STALKORE_NPC_SERVICE = 11, STALKORE_ITEM_SERVICE = 12, STALKORE_PACKET_SERVICE = 13,
     STALKORE_OK = 0, STALKORE_NOT_READY = 1, STALKORE_UNSUPPORTED_CLIENT = 2,
     STALKORE_INVALID_ARGUMENT = 3, STALKORE_WRONG_THREAD = 4, STALKORE_STALE_HANDLE = 5,
     STALKORE_INCOMPATIBLE_CLIENT = 6, STALKORE_INTERNAL_ERROR = 7,
@@ -110,6 +110,16 @@ typedef struct {
     StalkoreStatus (STALKORE_CALL *unequip)(uint32_t mode, uint32_t slot);
     StalkoreStatus (STALKORE_CALL *use_item)(uint32_t mode, uint32_t index);
 } StalkoreItemApiV1;
+/* Experimental: the eight bytes of send-layer state read just before and after. */
+typedef struct {
+    uint8_t state_before[8];
+    uint8_t state_after[8];
+} StalkorePacketReportV1;
+typedef struct {
+    StalkoreApiHeader header;
+    StalkoreStatus (STALKORE_CALL *send_experimental)(uint32_t mode, uint32_t id, uint32_t data,
+                                                      uint32_t marker, StalkorePacketReportV1 *report);
+} StalkorePacketApiV1;
 typedef struct {
     StalkoreApiHeader header;
     StalkoreStatus (STALKORE_CALL *confirm_license)(uint32_t mode);

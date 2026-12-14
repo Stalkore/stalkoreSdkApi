@@ -79,6 +79,15 @@ item that is damaged, on barter or bound on equip is also refused or opens a
 confirmation window. Callers space requests and observe the game state. These
 three operations have not been validated in a live session.
 
+## Experimental packet service
+
+Service 13 holds one experiment, `send_experimental(mode, id, data, marker,
+report)`, that asks the client's own send layer to send packet 0x0C3F whose four
+bytes after the id are `data` and whose last wire byte is `marker`. It exists to
+learn where that byte comes from and is not a stable contract: the final
+generic send will be a different service. It reports the eight bytes of
+send-layer state before and after the call. Not validated in a live session.
+
 ## Native attacks and skills
 
 The versioned attack and skill services accept an opaque current map-mode token

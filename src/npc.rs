@@ -1,5 +1,5 @@
 //! Explicit NPC interactions on the client UI thread.
-use crate::{ApiHeader, Error, Status, status};
+use crate::{status, ApiHeader, Error, Status};
 
 #[repr(C)]
 #[derive(Clone, Copy)]

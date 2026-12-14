@@ -1,6 +1,11 @@
 use stalkore_sdk_api::{
-    attack::AttackApiV1, item::ItemApiV1, npc::NpcApiV1, skill::SkillApiV1, status, ApiHeader,
-    SdkApi, ABI_VERSION, ATTACK_SERVICE, ITEM_SERVICE, NPC_SERVICE, SKILL_SERVICE,
+    attack::AttackApiV1,
+    item::ItemApiV1,
+    npc::NpcApiV1,
+    packet::{PacketApiV1, PacketReportV1},
+    skill::SkillApiV1,
+    status, ApiHeader, SdkApi, ABI_VERSION, ATTACK_SERVICE, ITEM_SERVICE, NPC_SERVICE,
+    PACKET_SERVICE, SKILL_SERVICE,
 };
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -85,6 +90,28 @@ static ITEM: ItemApiV1 = ItemApiV1 {
     use_item: Some(use_item),
 };
 
+unsafe extern "C" fn send_experimental(
+    mode: u32,
+    id: u32,
+    data: u32,
+    marker: u32,
+    report: *mut PacketReportV1,
+) -> i32 {
+    if mode != 7 || id != 0x0C3F || marker > 255 || report.is_null() {
+        return status::INVALID_ARGUMENT;
+    }
+    report.write(PacketReportV1 {
+        state_before: [1, 2, 3, 4, 5, 6, 7, 8],
+        state_after: [data as u8, marker as u8, 0, 0, 0, 0, 0, 9],
+    });
+    status::OK
+}
+
+static PACKET: PacketApiV1 = PacketApiV1 {
+    header: ApiHeader::of::<PacketApiV1>(),
+    send_experimental: Some(send_experimental),
+};
+
 unsafe extern "C" fn query(service: u32, version: u32, out: *mut *const ApiHeader) -> i32 {
     if version != ABI_VERSION {
         return status::UNSUPPORTED_VERSION;
@@ -94,6 +121,7 @@ unsafe extern "C" fn query(service: u32, version: u32, out: *mut *const ApiHeade
         SKILL_SERVICE => &SKILL.header,
         NPC_SERVICE => &NPC.header,
         ITEM_SERVICE => &ITEM.header,
+        PACKET_SERVICE => &PACKET.header,
         _ => return status::UNKNOWN_SERVICE,
     };
     unsafe { out.write(table) };
@@ -145,4 +173,25 @@ fn typed_actions_cross_the_abi_and_do_not_imply_game_success() {
         std::mem::size_of::<ItemApiV1>(),
         std::mem::size_of::<ApiHeader>() + 4 * std::mem::size_of::<usize>()
     );
+}
+
+#[test]
+fn the_experimental_packet_service_returns_the_state_report() {
+    let packet = unsafe { SdkApi::from_query(query) }.packet().unwrap();
+    assert!(packet.send_experimental_supported());
+    let (sent, report) = packet
+        .send_experimental(7, 0x0C3F, [0x1A, 1, 0, 0], 0xAA)
+        .unwrap();
+    assert!(sent);
+    assert_eq!(report.state_before, [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert_eq!(report.state_after, [0x1A, 0xAA, 0, 0, 0, 0, 0, 9]);
+    assert_eq!(
+        packet.send_experimental(7, 0x0998, [0; 4], 0),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert_eq!(
+        std::mem::size_of::<PacketApiV1>(),
+        std::mem::size_of::<ApiHeader>() + std::mem::size_of::<usize>()
+    );
+    assert_eq!(std::mem::size_of::<PacketReportV1>(), 16);
 }

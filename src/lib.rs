@@ -7,6 +7,7 @@ pub mod frame_pacing;
 pub mod item;
 pub mod movement;
 pub mod npc;
+pub mod packet;
 pub mod prelogin;
 pub mod presentation;
 pub mod process_memory;
@@ -30,6 +31,7 @@ pub const ATTACK_SERVICE: u32 = 9;
 pub const SKILL_SERVICE: u32 = 10;
 pub const NPC_SERVICE: u32 = 11;
 pub const ITEM_SERVICE: u32 = 12;
+pub const PACKET_SERVICE: u32 = 13;
 pub const QUERY_EXPORT: &std::ffi::CStr = c"StalkoreSdkQueryInterfaceV1";
 
 #[repr(C)]
