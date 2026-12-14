@@ -1,4 +1,4 @@
-//! Experimental: asks the client's own send layer to send one packet.
+//! Asks the client's own send layer to send one packet.
 use crate::{status, ApiHeader, Error, Status};
 
 /// What the experiment saw of the client's send layer, filled whenever the call
@@ -8,10 +8,9 @@ use crate::{status, ApiHeader, Error, Status};
 /// send layer rewrites on every send. `vtable` is the first dword of the
 /// connection object and `prologues` the first eight bytes of the length, XOR
 /// and send functions, in that order; all zero when unreadable. `table_length`
-/// is what the length table gave for 0x0C3F, 0 when it was not asked.
+/// is what the length table gave for the packet, 0 when it was not asked.
 /// `guard` is the first check that failed (`GUARD_*`), 0 when none did.
-/// `marker_ignored` is 1 when the table gave seven bytes, so the client adds the
-/// last byte itself and the caller's marker was not sent.
+/// `marker_ignored` is always 0 now and stays for the layout.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct PacketReportV1 {
@@ -47,12 +46,12 @@ impl Packet {
         self.0.send_experimental.is_some()
     }
 
-    /// Experiment, not a stable contract. Sends the eight wire bytes of packet
-    /// 0x0C3F, id first and the byte the client normally adds last, through the
-    /// client's own send layer. Call on the SDK UI thread with a current
-    /// map-mode token. `Ok(false)` means the client was not ready. The report is
-    /// returned with every outcome and holds whatever the call had read when it
-    /// stopped.
+    /// Sends one packet through the client's own send layer: the id and the
+    /// payload without the trailing byte, as long as the client's length table
+    /// says for that id; the layer adds the trailer. The adapter refuses ids it
+    /// does not list. Call on the SDK UI thread with a current map-mode token.
+    /// `Ok(false)` means the client was not ready. The report is returned with
+    /// every outcome and holds whatever the call had read when it stopped.
     pub fn send_experimental(
         self,
         mode: u32,

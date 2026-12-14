@@ -79,20 +79,23 @@ item that is damaged, on barter or bound on equip is also refused or opens a
 confirmation window. Callers space requests and observe the game state. These
 three operations have not been validated in a live session.
 
-## Experimental packet service
+## Packet service
 
-Service 13 holds one experiment, `send_experimental(mode, packet, length,
-report)`, that asks the client's own send layer to send the eight wire bytes of
-packet 0x0C3F, the id first and the caller's marker where the client normally
-adds its last byte. It exists to learn where that byte comes from and is not a
-stable contract: the final generic send will be a different service. It reports
-the eight bytes of send-layer state before and after the call. The report also
-carries what the call saw of the layer, and is filled when the call refuses too:
-the connection object's first dword, the first eight bytes of the length, XOR
-and send functions (zero when unreadable), what the length table gave for the
-packet, the first check that failed (`guard`, 0 when none did) and whether the
-caller's last byte was left out because the table gave seven bytes
-(`marker_ignored`). Not validated in a live session.
+Service 13 holds `send_experimental(mode, packet, length, report)`, which asks
+the client's own send layer to send one packet. The function keeps its name so
+the table layout does not change; the SDK offers it as the `packet.send`
+capability. `packet` is the id (u16 little endian) and the payload **without**
+the client's trailing byte, `length` is the client's length-table size for that
+id, and the layer appends the trailer itself. The adapter keeps a list of the
+ids it accepts and refuses any other. Validated live on 2026-12-14 for 0x0C3F:
+the table gives seven bytes, the layer adds the eighth, the server answered.
+
+It reports the eight bytes of send-layer state before and after the call. The
+report also carries what the call saw of the layer, and is filled when the call
+refuses too: the connection object's first dword, the first eight bytes of the
+length, XOR and send functions (zero when unreadable), what the length table
+gave for the packet and the first check that failed (`guard`, 0 when none did).
+`marker_ignored` is always 0 now; it stays for the layout.
 
 ## Native attacks and skills
 
