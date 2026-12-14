@@ -92,17 +92,20 @@ static ITEM: ItemApiV1 = ItemApiV1 {
 
 unsafe extern "C" fn send_experimental(
     mode: u32,
-    id: u32,
-    data: u32,
-    marker: u32,
+    packet: *const u8,
+    length: u32,
     report: *mut PacketReportV1,
 ) -> i32 {
-    if mode != 7 || id != 0x0C3F || marker > 255 || report.is_null() {
+    if mode != 7 || length != 8 || packet.is_null() || report.is_null() {
+        return status::INVALID_ARGUMENT;
+    }
+    let packet = std::slice::from_raw_parts(packet, 8);
+    if packet[..2] != [0x3F, 0x0C] {
         return status::INVALID_ARGUMENT;
     }
     report.write(PacketReportV1 {
         state_before: [1, 2, 3, 4, 5, 6, 7, 8],
-        state_after: [data as u8, marker as u8, 0, 0, 0, 0, 0, 9],
+        state_after: [packet[2], packet[7], 0, 0, 0, 0, 0, 9],
     });
     status::OK
 }
@@ -179,14 +182,17 @@ fn typed_actions_cross_the_abi_and_do_not_imply_game_success() {
 fn the_experimental_packet_service_returns_the_state_report() {
     let packet = unsafe { SdkApi::from_query(query) }.packet().unwrap();
     assert!(packet.send_experimental_supported());
-    let (sent, report) = packet
-        .send_experimental(7, 0x0C3F, [0x1A, 1, 0, 0], 0xAA)
-        .unwrap();
+    let wire = [0x3F, 0x0C, 0x1A, 0x01, 0, 0, 0, 0xAA];
+    let (sent, report) = packet.send_experimental(7, &wire).unwrap();
     assert!(sent);
     assert_eq!(report.state_before, [1, 2, 3, 4, 5, 6, 7, 8]);
     assert_eq!(report.state_after, [0x1A, 0xAA, 0, 0, 0, 0, 0, 9]);
     assert_eq!(
-        packet.send_experimental(7, 0x0998, [0; 4], 0),
+        packet.send_experimental(7, &wire[..7]),
+        Err(status::Error(status::INVALID_ARGUMENT))
+    );
+    assert_eq!(
+        packet.send_experimental(7, &[0x98, 0x09, 0, 0, 0, 0, 0, 0]),
         Err(status::Error(status::INVALID_ARGUMENT))
     );
     assert_eq!(

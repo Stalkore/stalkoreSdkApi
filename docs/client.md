@@ -81,12 +81,13 @@ three operations have not been validated in a live session.
 
 ## Experimental packet service
 
-Service 13 holds one experiment, `send_experimental(mode, id, data, marker,
-report)`, that asks the client's own send layer to send packet 0x0C3F whose four
-bytes after the id are `data` and whose last wire byte is `marker`. It exists to
-learn where that byte comes from and is not a stable contract: the final
-generic send will be a different service. It reports the eight bytes of
-send-layer state before and after the call. Not validated in a live session.
+Service 13 holds one experiment, `send_experimental(mode, packet, length,
+report)`, that asks the client's own send layer to send the eight wire bytes of
+packet 0x0C3F, the id first and the caller's marker where the client normally
+adds its last byte. It exists to learn where that byte comes from and is not a
+stable contract: the final generic send will be a different service. It reports
+the eight bytes of send-layer state before and after the call. Not validated in
+a live session.
 
 ## Native attacks and skills
 

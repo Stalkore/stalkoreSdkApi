@@ -117,8 +117,8 @@ typedef struct {
 } StalkorePacketReportV1;
 typedef struct {
     StalkoreApiHeader header;
-    StalkoreStatus (STALKORE_CALL *send_experimental)(uint32_t mode, uint32_t id, uint32_t data,
-                                                      uint32_t marker, StalkorePacketReportV1 *report);
+    StalkoreStatus (STALKORE_CALL *send_experimental)(uint32_t mode, const uint8_t *packet,
+                                                      uint32_t length, StalkorePacketReportV1 *report);
 } StalkorePacketApiV1;
 typedef struct {
     StalkoreApiHeader header;
