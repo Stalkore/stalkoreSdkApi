@@ -1,10 +1,10 @@
 use crate::{
-    attack::Attack, client::Client, frame_pacing::FramePacing, item::Item, movement::Movement,
-    npc::Npc, packet::Packet, prelogin::Prelogin, presentation::Presentation,
+    attack::Attack, autohunt::AutoHunt, client::Client, frame_pacing::FramePacing, item::Item,
+    movement::Movement, npc::Npc, packet::Packet, prelogin::Prelogin, presentation::Presentation,
     process_memory::ProcessMemory, render_lifecycle::RenderLifecycle, scheduler::Scheduler,
     skill::Skill, status, ApiHeader, Error, QueryInterfaceV1, ABI_VERSION, ATTACK_SERVICE,
-    CLIENT_SERVICE, FRAME_PACING_SERVICE, ITEM_SERVICE, MOVEMENT_SERVICE, NPC_SERVICE,
-    PACKET_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE,
+    AUTOHUNT_SERVICE, CLIENT_SERVICE, FRAME_PACING_SERVICE, ITEM_SERVICE, MOVEMENT_SERVICE,
+    NPC_SERVICE, PACKET_SERVICE, PRELOGIN_SERVICE, PRESENTATION_SERVICE, PROCESS_MEMORY_SERVICE,
     RENDER_LIFECYCLE_SERVICE, SCHEDULER_SERVICE, SKILL_SERVICE,
 };
 
@@ -144,5 +144,8 @@ impl SdkApi {
     }
     pub fn render_lifecycle(self) -> Result<RenderLifecycle, Error> {
         self.table(RENDER_LIFECYCLE_SERVICE).map(RenderLifecycle)
+    }
+    pub fn autohunt(self) -> Result<AutoHunt, Error> {
+        self.table(AUTOHUNT_SERVICE).map(AutoHunt)
     }
 }
