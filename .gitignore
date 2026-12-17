@@ -1,14 +1,43 @@
-**/target/
+# Cargo outputs in the root package and standalone tools
 /target
 /Cargo.lock
-/AGENTS.md
+*/**/target/
+*/**/Cargo.lock
+*.rs.bk
+
+# Native build artifacts
 *.dll
 *.exe
 *.pdb
+*.obj
 *.lib
 *.exp
 *.ilk
-*.log
+
+# Local configuration and credentials
+AGENTS.md
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.credential.clixml
+
+# Diagnostics and captures
+*.log
+*.dmp
+*.image
+*.idb
+*.i64
+*-memory.bin
+/captures/
+/local/
+
+# Editors and operating systems
+.vs/
+.idea/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+Desktop.ini

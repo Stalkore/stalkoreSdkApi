@@ -37,6 +37,9 @@ There is no API executable or additional runtime DLL to install. The
 versioned C tables exported by the loaded SDK. The first consumer is
 [stalkoreAutoLogin](https://github.com/Stalkore/stalkoreAutoLogin).
 
+On a fresh clone, run `cargo generate-lockfile` in each package directory
+before using commands with `--locked`. Lockfiles stay local.
+
 An explicit x86 release build (`cargo build --locked --release --target
 i686-pc-windows-msvc --jobs 1`) places the Rust library under
 `target/i686-pc-windows-msvc/release/` relative to this repository. Omitting
