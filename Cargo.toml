@@ -1,5 +1,5 @@
 [package]
-name = "stalkore-sdk-api"
+name = "stalkoreSdkApi"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.87"
@@ -7,6 +7,9 @@ description = "Versioned client, scheduling and process contracts for Stalkore S
 repository = "https://github.com/Stalkore/stalkoreSdkApi"
 license = "MIT"
 publish = false
+
+[lib]
+name = "stalkore_sdk_api"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
